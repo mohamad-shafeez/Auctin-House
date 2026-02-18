@@ -1,0 +1,110 @@
+/* Container to lock everything in the center */
+.login-page-wrapper {
+  min-height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  padding: 1.5rem;
+}
+
+/* The Main Card */
+.auction-card {
+  display: flex;
+  flex-direction: row; /* Side-by-side on desktop */
+  width: 100%;
+  max-width: 1000px; /* Wider for the two-column look */
+  min-height: 600px;
+  background: #1e293b;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Left Section: Branding */
+.branding-section {
+  flex: 1;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  text-align: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Right Section: Forms */
+.form-section {
+  flex: 1;
+  background: #1e293b;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem;
+}
+
+/* Responsive fix for Mobile */
+@media (max-width: 768px) {
+  .auction-card {
+    flex-direction: column;
+    max-width: 450px;
+  }
+  .branding-section {
+    padding: 2rem;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+}
+.login-page-wrapper {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+}
+
+.auction-card {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  max-width: 900px; /* Limits width so it doesn't stretch too far */
+  background: #1e293b;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.branding-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  background: #0f172a;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.form-section {
+  flex: 1;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .auction-card {
+    flex-direction: column;
+    margin: 1rem;
+  }
+  .branding-section {
+    padding: 2rem;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+}
