@@ -1,4 +1,4 @@
-# 🔨 Auction House (Chicken Draw)
+# 🔨 Auction House
 
 A real-time, high-fidelity Live Bidding and Token Draw platform built with React, Tailwind CSS, Express, MongoDB, Socket.io, and Firebase Authentication.
 
