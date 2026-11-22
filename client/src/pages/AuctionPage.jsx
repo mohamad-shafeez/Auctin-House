@@ -1,9 +1,10 @@
+﻿import { createSocket } from '../lib/socket';
+import { apiFetch } from '../lib/api';
 // client/src/pages/AuctionPage.jsx
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Gavel, ArrowLeft, Trophy, Crown, Timer, Trash2, Phone } from 'lucide-react';
-import { io } from 'socket.io-client';
 
 const AuctionPage = ({ user }) => {
   const { id } = useParams();
@@ -16,7 +17,7 @@ const AuctionPage = ({ user }) => {
 
   // Fetch the Single Auction
   useEffect(() => {
-    fetch(`http://localhost:5000/api/polls/${id}`)
+    apiFetch(`/polls/${id}`)
       .then(res => res.json())
       .then(data => {
         setPoll(data);
@@ -50,7 +51,7 @@ const AuctionPage = ({ user }) => {
 
   // Live Socket Connection
   useEffect(() => {
-    const socket = io('http://localhost:5000');
+    const socket = createSocket();
     setSocketInstance(socket);
 
     socket.on('bidPlaced', (data) => {
@@ -71,14 +72,14 @@ const AuctionPage = ({ user }) => {
     if (isExpired) return alert("Auction is closed!");
     
     try {
-      const res = await fetch('http://localhost:5000/api/polls/place-bid', {
+      const res = await apiFetch('/polls/place-bid', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pollId: id, userId: user._id, amount: Number(bidAmount) })
       });
       if (!res.ok) {
         const data = await res.json();
-        alert(`❌ ${data.message}`);
+        alert(`âŒ ${data.message}`);
       }
     } catch (error) {
       alert("Error connecting to server.");
@@ -86,8 +87,8 @@ const AuctionPage = ({ user }) => {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm("🚨 Delete this shared auction permanently?")) return;
-    await fetch(`http://localhost:5000/api/polls/${id}`, { method: 'DELETE' });
+    if (!window.confirm("ðŸš¨ Delete this shared auction permanently?")) return;
+    await apiFetch(`/polls/${id}`, { method: 'DELETE' });
     navigate('/');
   };
 
@@ -134,7 +135,7 @@ const AuctionPage = ({ user }) => {
               <div>
                 <p className="text-slate-400 font-bold uppercase tracking-wider mb-2">Current Highest Bid</p>
                 <p className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600 mb-8">
-                  ₹{poll.currentBid.toLocaleString()}
+                  â‚¹{poll.currentBid.toLocaleString()}
                 </p>
 
                 {/* Live Leaderboard */}
@@ -157,7 +158,7 @@ const AuctionPage = ({ user }) => {
                                 {user?.role === 'admin' && bid.user?.phoneNumber && <p className="text-[10px] text-orange-400 flex items-center gap-1 mt-0.5"><Phone size={10} /> {bid.user.phoneNumber}</p>}
                               </div>
                             </div>
-                            <div className={`font-black ${isLeader ? 'text-green-400' : 'text-slate-400'}`}>₹{bid.amount}</div>
+                            <div className={`font-black ${isLeader ? 'text-green-400' : 'text-slate-400'}`}>â‚¹{bid.amount}</div>
                           </div>
                         );
                       })}

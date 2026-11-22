@@ -1,3 +1,5 @@
+﻿import { createSocket } from '../lib/socket';
+import { apiFetch } from '../lib/api';
 // client/src/pages/Dashboard.jsx
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -48,11 +50,11 @@ const CountdownTimer = ({ endTime }) => {
   );
 };
 
-// 🚨 FIXED: The useState must be INSIDE the Dashboard component below!
+// ðŸš¨ FIXED: The useState must be INSIDE the Dashboard component below!
 
 const Dashboard = ({ user }) => { 
   // --- STATE ---
-  // 👇 MOVED IT HERE! 👇
+  // ðŸ‘‡ MOVED IT HERE! ðŸ‘‡
   const [activeCategory, setActiveCategory] = useState('ALL');
   const [polls, setPolls] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -86,7 +88,7 @@ const Dashboard = ({ user }) => {
     }));
 
     try {
-      await fetch(`http://localhost:5000/api/polls/${poll._id}/like`, {
+      await apiFetch(`/polls/${poll._id}/like`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: user._id })
@@ -101,7 +103,7 @@ const Dashboard = ({ user }) => {
     if (!text || text.trim() === '') return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/polls/${pollId}/comment`, {
+      const response = await apiFetch(`/polls/${pollId}/comment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: user._id, text: text })
@@ -118,22 +120,22 @@ const Dashboard = ({ user }) => {
   };
 
   const handleDeletePoll = async (pollId) => {
-    if (!window.confirm("🚨 Are you sure you want to permanently delete this poll?")) return;
+    if (!window.confirm("ðŸš¨ Are you sure you want to permanently delete this poll?")) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/polls/${pollId}`, {
+      const response = await apiFetch(`/polls/${pollId}`, {
         method: 'DELETE',
       });
 
       if (response.ok) {
         setPolls(polls.filter(p => p._id !== pollId));
-        alert("✅ Poll deleted successfully.");
+        alert("âœ… Poll deleted successfully.");
       } else {
-        alert("❌ Failed to delete poll.");
+        alert("âŒ Failed to delete poll.");
       }
     } catch (error) {
       console.error("Error deleting poll:", error);
-      alert("❌ Network error.");
+      alert("âŒ Network error.");
     }
   };
 
@@ -144,7 +146,7 @@ const Dashboard = ({ user }) => {
   // --- FETCH POLLS ---
   const fetchPolls = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/polls');
+      const response = await apiFetch('/polls');
       const data = await response.json();
       setPolls(data);
       setLoading(false);
@@ -156,7 +158,7 @@ const Dashboard = ({ user }) => {
 
   useEffect(() => {
     fetchPolls();
-    const socket = io('http://localhost:5000');
+    const socket = createSocket();
     setSocketInstance(socket);
 
     socket.on('tokenPurchased', (data) => {
@@ -215,7 +217,7 @@ const Dashboard = ({ user }) => {
 
   const handlePayment = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/polls/buy-token', {
+      const response = await apiFetch('/polls/buy-token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -227,13 +229,13 @@ const Dashboard = ({ user }) => {
 
       const result = await response.json();
       if (response.ok) {
-        setMessage(`🎉 Success! Token #${selectedToken.tokenNumber} is yours!`);
+        setMessage(`ðŸŽ‰ Success! Token #${selectedToken.tokenNumber} is yours!`);
         setTimeout(() => setIsPaymentModalOpen(false), 2000);
       } else {
-        setMessage(`❌ ${result.message}`);
+        setMessage(`âŒ ${result.message}`);
       }
     } catch (error) {
-      setMessage("❌ Error processing payment.");
+      setMessage("âŒ Error processing payment.");
     }
   };
 
@@ -247,7 +249,7 @@ const Dashboard = ({ user }) => {
 
   const handlePlaceBid = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/polls/place-bid', {
+      const response = await apiFetch('/polls/place-bid', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -259,20 +261,20 @@ const Dashboard = ({ user }) => {
 
       const result = await response.json();
       if (response.ok) {
-        setMessage(`🎉 Bid Placed Successfully!`);
+        setMessage(`ðŸŽ‰ Bid Placed Successfully!`);
         setTimeout(() => setIsBidModalOpen(false), 1500);
       } else {
-        setMessage(`❌ ${result.message}`);
+        setMessage(`âŒ ${result.message}`);
       }
     } catch (error) {
-      setMessage("❌ Error placing bid.");
+      setMessage("âŒ Error placing bid.");
     }
   };
   const handleWithdrawBid = async (pollId) => {
-    if (!window.confirm("🚨 Are you sure you want to withdraw your leading bid?")) return;
+    if (!window.confirm("ðŸš¨ Are you sure you want to withdraw your leading bid?")) return;
 
     try {
-      const response = await fetch('http://localhost:5000/api/polls/withdraw-bid', {
+      const response = await apiFetch('/polls/withdraw-bid', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pollId, userId: user._id })
@@ -280,12 +282,12 @@ const Dashboard = ({ user }) => {
 
       const result = await response.json();
       if (response.ok) {
-        alert("✅ Bid Withdrawn Successfully. You are no longer leading.");
+        alert("âœ… Bid Withdrawn Successfully. You are no longer leading.");
       } else {
-        alert(`❌ ${result.message}`);
+        alert(`âŒ ${result.message}`);
       }
     } catch (error) {
-      alert("❌ Error communicating with server.");
+      alert("âŒ Error communicating with server.");
     }
   };
 
@@ -305,7 +307,7 @@ const Dashboard = ({ user }) => {
         </div>
         <div className="bg-slate-900 px-4 sm:px-6 py-3 rounded-xl flex items-center gap-2 sm:gap-3 border border-slate-700">
           <Coins className="text-yellow-400" size={24} />
-          <span className="text-lg sm:text-xl font-bold text-yellow-400"><span className="hidden sm:inline">Wallet:</span> ₹{user?.balance || 0}</span>
+          <span className="text-lg sm:text-xl font-bold text-yellow-400"><span className="hidden sm:inline">Wallet:</span> â‚¹{user?.balance || 0}</span>
         </div>
       </div>
       
@@ -357,7 +359,7 @@ const Dashboard = ({ user }) => {
                 {user?.role === 'admin' && (
                   <div className="bg-yellow-500/10 border-b border-yellow-500/30 px-4 py-2 flex justify-between items-center text-xs font-mono text-yellow-500 font-bold">
                     <span>ID: {poll._id}</span>
-                    <span>Rev: ₹{(poll.type === 'DRAW' ? poll.tokens.filter(t => t.owner).length * poll.pricePerToken : (poll.bidHistory?.length > 0 ? poll.currentBid : 0)).toLocaleString()}</span>
+                    <span>Rev: â‚¹{(poll.type === 'DRAW' ? poll.tokens.filter(t => t.owner).length * poll.pricePerToken : (poll.bidHistory?.length > 0 ? poll.currentBid : 0)).toLocaleString()}</span>
                   </div>
                 )}
 
@@ -416,7 +418,7 @@ const Dashboard = ({ user }) => {
                     <button 
                       onClick={() => {
                         navigator.clipboard.writeText(`http://localhost:5173/auction/${poll._id}`);
-                        alert("🔗 Shareable Link Copied to Clipboard!");
+                        alert("ðŸ”— Shareable Link Copied to Clipboard!");
                       }}
                       className="flex items-center gap-2 text-slate-400 hover:text-green-400 transition-colors font-bold"
                     >
@@ -475,7 +477,7 @@ const Dashboard = ({ user }) => {
                         <div>
                           <p className="text-slate-400 text-sm font-bold uppercase tracking-wider mb-1">Current Highest Bid</p>
                           <p className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600">
-                            ₹{poll.currentBid.toLocaleString()}
+                            â‚¹{poll.currentBid.toLocaleString()}
                           </p>
                         </div>
                         
@@ -537,7 +539,7 @@ const Dashboard = ({ user }) => {
                                       )}
                                     </div>
                                   </div>
-                                  <div className={`font-black text-lg ${isLeader ? 'text-green-400' : 'text-slate-400'}`}>₹{bid.amount.toLocaleString()}</div>
+                                  <div className={`font-black text-lg ${isLeader ? 'text-green-400' : 'text-slate-400'}`}>â‚¹{bid.amount.toLocaleString()}</div>
                                 </div>
                               );
                             })}
@@ -552,7 +554,7 @@ const Dashboard = ({ user }) => {
                       <div className="flex justify-between items-end mb-6">
                         <div>
                           <p className="text-slate-400 text-sm font-bold mb-1">Price Per Token</p>
-                          <p className="text-2xl font-black text-green-400">₹{poll.pricePerToken}</p>
+                          <p className="text-2xl font-black text-green-400">â‚¹{poll.pricePerToken}</p>
                         </div>
                         <p className="text-slate-400 flex items-center gap-2"><Ticket size={18}/> Select a number</p>
                       </div>
@@ -616,8 +618,8 @@ const Dashboard = ({ user }) => {
                 </div>
 
                 {message ? (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`p-4 rounded-xl font-bold ${message.includes('❌') ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400 flex items-center justify-center gap-2'}`}>
-                    {message.includes('🎉') && <CheckCircle size={20} />} {message}
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`p-4 rounded-xl font-bold ${message.includes('âŒ') ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400 flex items-center justify-center gap-2'}`}>
+                    {message.includes('ðŸŽ‰') && <CheckCircle size={20} />} {message}
                   </motion.div>
                 ) : (
                   <button onClick={handlePayment} className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white font-bold py-4 rounded-xl shadow-lg transition-all transform hover:scale-[1.02] active:scale-[0.98]">
@@ -644,10 +646,10 @@ const Dashboard = ({ user }) => {
                 </div>
                 
                 <h3 className="text-2xl font-bold text-white mb-2">Place Your Bid</h3>
-                <p className="text-slate-400 mb-6">Current Highest Bid: <span className="font-bold text-green-400">₹{selectedPoll?.currentBid}</span></p>
+                <p className="text-slate-400 mb-6">Current Highest Bid: <span className="font-bold text-green-400">â‚¹{selectedPoll?.currentBid}</span></p>
 
                 <div className="mb-6">
-                  <label className="block text-slate-400 text-sm font-bold mb-2 text-left">Your Bid Amount (₹)</label>
+                  <label className="block text-slate-400 text-sm font-bold mb-2 text-left">Your Bid Amount (â‚¹)</label>
                   <input 
                     type="number" 
                     value={bidAmount}
@@ -658,8 +660,8 @@ const Dashboard = ({ user }) => {
                 </div>
 
                 {message ? (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`p-4 rounded-xl font-bold ${message.includes('❌') ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400 flex items-center justify-center gap-2'}`}>
-                    {message.includes('🎉') && <CheckCircle size={20} />} {message}
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`p-4 rounded-xl font-bold ${message.includes('âŒ') ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400 flex items-center justify-center gap-2'}`}>
+                    {message.includes('ðŸŽ‰') && <CheckCircle size={20} />} {message}
                   </motion.div>
                 ) : (
                   <button onClick={handlePlaceBid} className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-4 rounded-xl shadow-lg transition-all transform hover:scale-[1.02] active:scale-[0.98]">

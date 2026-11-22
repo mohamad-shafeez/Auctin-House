@@ -1,3 +1,4 @@
+﻿import { apiFetch } from '../lib/api';
 import React, { useState, useEffect } from 'react';
 import { Search, User, MessageCircle, Clock } from 'lucide-react';
 import ChatBox from '../components/ChatBox';
@@ -7,7 +8,7 @@ const Inbox = ({ socket, user }) => {
   const [selectedUser, setSelectedUser] = useState(null);
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/messages/conversations')
+    apiFetch('/messages/conversations')
       .then(res => res.json())
       .then(data => setConversations(data));
   }, []);
@@ -30,7 +31,7 @@ const Inbox = ({ socket, user }) => {
               <div className="flex-1 overflow-hidden">
                 <h4 className="text-white font-bold truncate">{conv.userDetails.name}</h4>
                 <p className="text-slate-400 text-xs truncate">
-                  {conv.lastImage ? '📷 Image' : conv.lastMessage}
+                  {conv.lastImage ? 'ðŸ“· Image' : conv.lastMessage}
                 </p>
               </div>
             </div>

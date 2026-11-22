@@ -2,8 +2,15 @@
 import express from 'express';
 import User from '../models/User.js';
 import Poll from '../models/Poll.js';
-import { upload } from '../config/cloudinary.js'; // Add this near your other imports
+import { upload } from '../config/cloudinary.js';
+import { declareWinner } from '../controllers/adminController.js';
+import { requireAuth, requireRole } from '../utils/auth.js';
+
 const router = express.Router();
+
+// Every route below is admin-only. The old version exposed the entire user
+// directory, ban endpoint, and delete endpoint to unauthenticated callers.
+router.use(requireAuth, requireRole('admin'));
 
 // --- 1. GET ALL USERS (GOD MODE DATA GATHERING) ---
 router.get('/users', async (req, res) => {
@@ -68,6 +75,9 @@ router.put('/users/:id/ban', async (req, res) => {
 // --- 3. PERMANENTLY DELETE A USER ---
 router.delete('/users/:id', async (req, res) => {
   try {
+    if (req.params.id === String(req.user._id)) {
+      return res.status(400).json({ message: "You cannot delete your own admin account" });
+    }
     const deletedUser = await User.findByIdAndDelete(req.params.id);
     if (!deletedUser) return res.status(404).json({ message: "User not found" });
     
@@ -76,6 +86,9 @@ router.delete('/users/:id', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+// --- 5. DECLARE A DRAW WINNER (legacy TokenDraw flow) ---
+router.post('/draws/winner', declareWinner);
 // --- 4. ADMIN ONLY: UPLOAD CHAT IMAGE ---
 router.post('/chat/upload', upload.single('image'), async (req, res) => {
   try {

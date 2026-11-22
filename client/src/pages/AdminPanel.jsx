@@ -1,3 +1,4 @@
+﻿import { apiFetch } from '../lib/api';
 // client/src/pages/AdminPanel.jsx
 import React, { useState } from 'react';
 import { UploadCloud, Image as ImageIcon, Tag, DollarSign, PlusCircle, Timer, ShieldAlert, Users } from 'lucide-react'; 
@@ -49,13 +50,13 @@ const AdminPanel = ({ user }) => {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/api/polls/create', {
+      const response = await apiFetch('/polls/create', {
         method: 'POST',
         body: formData, 
       });
 
       if (response.ok) {
-        setMessage('✅ Poll created successfully!');
+        setMessage('âœ… Poll created successfully!');
         setTitle('');
         setPrice('');
         setEndTime('');
@@ -63,11 +64,11 @@ const AdminPanel = ({ user }) => {
         setImagePreview(null);
       } else {
         const errorData = await response.json();
-        setMessage(`❌ Error: ${errorData.message}`);
+        setMessage(`âŒ Error: ${errorData.message}`);
       }
     } catch (error) {
       console.error('Error creating poll:', error);
-      setMessage('❌ Server error. Make sure the backend is running.');
+      setMessage('âŒ Server error. Make sure the backend is running.');
     } finally {
       setIsUploading(false);
     }
@@ -99,7 +100,7 @@ const AdminPanel = ({ user }) => {
         </div>
 
         {message && (
-          <div className={`p-4 mb-6 rounded-lg font-bold text-center ${message.includes('✅') ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+          <div className={`p-4 mb-6 rounded-lg font-bold text-center ${message.includes('âœ…') ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
             {message}
           </div>
         )}
@@ -139,7 +140,7 @@ const AdminPanel = ({ user }) => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="text-slate-400 text-sm font-bold mb-2 flex items-center gap-2">
-                  <DollarSign size={16}/> {pollType === 'DRAW' ? 'Price Per Token (₹)' : 'Starting Bid (₹)'}
+                  <DollarSign size={16}/> {pollType === 'DRAW' ? 'Price Per Token (â‚¹)' : 'Starting Bid (â‚¹)'}
                 </label>
                 <input 
                   type="number" 
@@ -197,7 +198,7 @@ const AdminPanel = ({ user }) => {
             {isUploading ? (
               <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
             ) : (
-              '🚀 Launch to Feed'
+              'ðŸš€ Launch to Feed'
             )}
           </button>
         </form>

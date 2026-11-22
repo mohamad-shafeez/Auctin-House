@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { auth } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
+import { syncBackendUser } from './lib/auth';
+import { clearAccessToken } from './lib/api';
 
 // --- PAGES ---
 import LoginRegister from './pages/LoginRegister';
@@ -26,24 +28,14 @@ const App = () => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         try {
-          const response = await fetch('http://localhost:5000/api/auth/sync', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              uid: firebaseUser.uid,
-              name: firebaseUser.displayName || 'Lucky Player',
-              email: firebaseUser.email || '',
-              phoneNumber: firebaseUser.phoneNumber || '',
-              avatar: firebaseUser.photoURL || 'https://www.svgrepo.com/show/382106/male-avatar-boy-face-man-user-9.svg',
-            }),
-          });
-          
-          const dbUser = await response.json();
-          setUser(dbUser); 
+          const dbUser = await syncBackendUser(firebaseUser);
+          setUser(dbUser);
         } catch (error) {
-          console.error("Error syncing with backend:", error);
+          console.error('Error syncing with backend:', error);
+          setUser(null);
         }
       } else {
+        clearAccessToken();
         setUser(null);
       }
       setLoading(false); 

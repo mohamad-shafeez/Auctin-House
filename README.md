@@ -1,6 +1,10 @@
-# 🔨 Auction House
+# Auction House
 
 A real-time, high-fidelity Live Bidding and Token Draw platform built with React, Tailwind CSS, Express, MongoDB, Socket.io, and Firebase Authentication.
+
+[![CI](https://github.com/mohamad-shafeez/Auction-House/actions/workflows/ci.yml/badge.svg)](https://github.com/mohamad-shafeez/Auction-House/actions/workflows/ci.yml)
+![Server tests](https://img.shields.io/badge/server%20tests-4%20passed-success)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
 This repository is structured as a monorepo containing:
 *   `/client`: A React frontend powered by Vite and Tailwind CSS.
@@ -33,10 +37,11 @@ Powered by Socket.io, the application broadcasts events instantly to all active 
 *   **Administrative Controls**: Instant ban/blacklist toggles and permanent account deletion from MongoDB.
 *   **Campaign Creator**: A file-upload-capable creation form for launching new Draws, Bids, or Social campaigns, featuring image resizing and remote uploading to Cloudinary.
 
-### 5. Multi-Service Authentication
-*   **Frontend Auth**: Managed securely by Firebase Authentication (configured for Google Provider sign-in).
-*   **Backend Sync**: Authenticated users are synchronized with the MongoDB cluster on login, creating or updating user records dynamically.
-*   **Profile Manager**: Allows users to update their name, phone number, address, and upload custom profile pictures (avatars) directly to Cloudinary.
+### 5. Server-Verified Authentication
+*   **Frontend Sign-In**: Firebase Authentication (Google provider) handles the initial identity check.
+*   **Token Exchange**: The client sends the Firebase ID token to `POST /api/auth/sync`. The backend verifies it against Firebase's public JWKS, derives the user identity and role on the server, and returns a short-lived backend JWT.
+*   **Protected APIs**: Bidding, token purchases, chat, profile updates, and admin actions require the backend JWT. Client-supplied roles and user IDs are ignored.
+*   **Socket.io Handshake**: Socket connections authenticate with the same backend JWT; chat identity is derived from the token, not from client payloads.
 
 ---
 
@@ -102,8 +107,8 @@ Auction House/
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/<your-username>/Auctin-House.git
-cd Auctin-House
+git clone https://github.com/mohamad-shafeez/Auction-House.git
+cd Auction-House
 ```
 
 ### 2. Server Configuration
@@ -113,7 +118,7 @@ cd Auctin-House
     ```
 2.  Install dependencies:
     ```bash
-    npm install
+    npm ci
     ```
 3.  Configure your environment variables:
     Create a `.env` file based on `.env.example`:
@@ -124,6 +129,10 @@ cd Auctin-House
     ```env
     PORT=5000
     MONGO_URI=your_mongodb_connection_uri
+    FIREBASE_PROJECT_ID=your_firebase_project_id
+    JWT_SECRET=a_long_random_secret
+    ADMIN_EMAILS=you@example.com
+    CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
     CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
     CLOUDINARY_API_KEY=your_cloudinary_api_key
     CLOUDINARY_API_SECRET=your_cloudinary_api_secret
@@ -142,9 +151,14 @@ node seed.js
     ```
 2.  Install dependencies:
     ```bash
-    npm install
+    npm ci
     ```
-3.  *Note: Firebase credentials are automatically loaded from the client config inside `client/src/firebase.js`. If you wish to use a different project, update the config object in that file.*
+3.  Create a `.env` file based on `.env.example`:
+    ```bash
+    cp .env.example .env
+    ```
+4.  Set `VITE_API_URL`, `VITE_SOCKET_URL`, and the six `VITE_FIREBASE_*` values from the Firebase console. `client/src/firebase.js` reads these at build time and fails loudly if any required value is missing.
+5.  The Firebase web API key is public in the browser bundle, but it should be restricted by HTTP referrer in the Google Cloud console. Do not treat it as a server secret, and do not commit the real `.env` file.
 
 ---
 
@@ -169,6 +183,21 @@ The frontend application will spin up at `http://localhost:5173`. Open this URL 
 ---
 
 ## 🔒 Security & Best Practices
-*   **Environment Variables**: The backend `.env` file contains sensitive API keys. It is actively ignored by the root-level `.gitignore` and must never be pushed to GitHub.
-*   **Banning System**: Users who are flagged or blacklisted by an Admin cannot perform crucial actions like purchasing tokens or placing bids.
-*   **MongoDB Automatic Expirations**: Active campaigns can specify an `endTime`. The database schema includes a `2d` expiration index (`expires: '2d'`) on the `endTime` field, which automatically cleans up closed campaigns 2 days after they end.
+
+*   **Short-lived backend JWTs**: Firebase ID tokens are verified server-side through Firebase's JWKS and exchanged for a backend JWT. Identity and role come from the server, never from request bodies.
+*   **Role enforcement**: Admin-only routes use `requireRole('admin')`. `ADMIN_EMAILS` bootstraps the first admins during `/auth/sync`.
+*   **Authenticated Socket.io**: Chat and live bidding sockets require a valid backend JWT; chat messages use the token identity.
+*   **CORS allowlist**: `CORS_ORIGINS` is an explicit browser-origin allowlist. Wildcard CORS is not used.
+*   **Environment variables**: `.env` is ignored and must never be committed. The repository history was rewritten locally to remove a previously tracked `.env` and `node_modules`; rotate any credential that was ever in the old history before publishing.
+*   **Atomic bidding and token claims**: Token purchases and bid updates use atomic MongoDB updates so concurrent requests cannot double-claim a token or overwrite a higher bid.
+*   **Banning system**: Users who are flagged or blacklisted by an admin cannot purchase tokens or place bids.
+*   **MongoDB automatic expirations**: Active campaigns can specify an `endTime`. The schema includes a `2d` expiration index (`expires: '2d'`) on `endTime`, which cleans up closed campaigns two days after they end.
+*   **Tests**: `cd server && npm test` runs the authentication, role, and CORS regression tests (`node --test`).
+
+> **Before publishing:** rotate the Firebase, MongoDB, Cloudinary, and JWT credentials that appeared in the original repository history. The history rewrite is local until an approved force-push.
+
+---
+
+## 📄 License
+
+MIT License. See [LICENSE](LICENSE).

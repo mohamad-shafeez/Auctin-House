@@ -1,22 +1,30 @@
 // client/src/firebase.js
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBzhxWKfVmZb929C58O6q1jipZ2-vx2OGo",
-  authDomain: "token-35a01.firebaseapp.com",
-  projectId: "token-35a01",
-  storageBucket: "token-35a01.firebasestorage.app",
-  messagingSenderId: "893054593561",
-  appId: "1:893054593561:web:5e8c42cd4e908201089888",
-  measurementId: "G-YLD0N63S9G"
+const requiredEnv = (name) => {
+  const value = import.meta.env[name];
+  if (!value) {
+    throw new Error(
+      `Missing Firebase configuration: ${name}. ` +
+        "Copy .env.example to .env and set the VITE_FIREBASE_* values."
+    );
+  }
+  return value;
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+// Firebase web configuration is public by design, but it should not be hard-coded
+// in source. Restrict the API key by HTTP referrer in the Google Cloud console.
+const firebaseConfig = {
+  apiKey: requiredEnv("VITE_FIREBASE_API_KEY"),
+  authDomain: requiredEnv("VITE_FIREBASE_AUTH_DOMAIN"),
+  projectId: requiredEnv("VITE_FIREBASE_PROJECT_ID"),
+  storageBucket: requiredEnv("VITE_FIREBASE_STORAGE_BUCKET"),
+  messagingSenderId: requiredEnv("VITE_FIREBASE_MESSAGING_SENDER_ID"),
+  appId: requiredEnv("VITE_FIREBASE_APP_ID"),
+};
 
-// Initialize Auth & Providers
+const app = initializeApp(firebaseConfig);
+
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();

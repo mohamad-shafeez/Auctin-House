@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Camera, Save, User, Phone, Mail, MapPin } from 'lucide-react';
+import { apiFetch } from '../lib/api';
 
 const Profile = ({ user, setUser }) => {
   // --- 1. ALL STATES (Consolidated to avoid "Already Declared" errors) ---
@@ -60,7 +61,6 @@ const Profile = ({ user, setUser }) => {
     setIsSaving(true);
     
     const formData = new FormData();
-    formData.append('uid', user.uid); 
     formData.append('name', name);
     formData.append('phoneNumber', phone);
     formData.append('address', address); // Successfully linking address state
@@ -70,9 +70,9 @@ const Profile = ({ user, setUser }) => {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/update-profile', {
+      const response = await apiFetch('/auth/update-profile', {
         method: 'POST',
-        body: formData, 
+        body: formData,
       });
 
       if (response.ok) {

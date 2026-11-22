@@ -3,6 +3,7 @@ import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom'; 
 import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
+import { clearAccessToken } from '../lib/api';
 import { 
   LogOut, 
   LayoutDashboard, 
@@ -19,6 +20,7 @@ const Navbar = ({ user, setUser }) => {
   const handleLogout = async () => {
     try {
       await signOut(auth);
+      clearAccessToken();
       setUser(null);
       navigate('/login');
     } catch (error) {

@@ -1,8 +1,9 @@
+﻿import { createSocket } from '../lib/socket';
+import { apiFetch } from '../lib/api';
 // client/src/pages/LiveBidding.jsx
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Gavel, Users, Zap, AlertCircle, Crown, Radio, Activity } from 'lucide-react';
-import { io } from 'socket.io-client';
 
 const LiveBidding = ({ user }) => {
   const [livePolls, setLivePolls] = useState([]);
@@ -15,7 +16,7 @@ const LiveBidding = ({ user }) => {
   // --- 1. FETCH ONLY "LIVE_BID" ITEMS ---
   const fetchLivePolls = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/polls');
+      const response = await apiFetch('/polls');
       const data = await response.json();
       // Filter out only the Live Room items
       const liveItems = data.filter(poll => poll.type === 'LIVE_BID');
@@ -30,7 +31,7 @@ const LiveBidding = ({ user }) => {
   // --- 2. SOCKET CONNECTIONS ---
   useEffect(() => {
     fetchLivePolls();
-    const socket = io('http://localhost:5000');
+    const socket = createSocket();
     setSocketInstance(socket);
 
     socket.on('bidPlaced', (data) => {
@@ -57,13 +58,13 @@ const LiveBidding = ({ user }) => {
     const bidValue = isCustom ? Number(customBid) : activePoll.currentBid + amountToAdd;
     
     if (bidValue <= activePoll.currentBid) {
-      setMessage('❌ Bid must be higher than current bid!');
+      setMessage('âŒ Bid must be higher than current bid!');
       setTimeout(() => setMessage(''), 3000);
       return;
     }
 
     try {
-      const response = await fetch('http://localhost:5000/api/polls/place-bid', {
+      const response = await apiFetch('/polls/place-bid', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -75,15 +76,15 @@ const LiveBidding = ({ user }) => {
 
       if (response.ok) {
         setCustomBid('');
-        setMessage('🎉 Bid placed!');
+        setMessage('ðŸŽ‰ Bid placed!');
         setTimeout(() => setMessage(''), 2000);
       } else {
         const result = await response.json();
-        setMessage(`❌ ${result.message}`);
+        setMessage(`âŒ ${result.message}`);
         setTimeout(() => setMessage(''), 3000);
       }
     } catch (error) {
-      setMessage("❌ Error placing bid.");
+      setMessage("âŒ Error placing bid.");
     }
   };
 
@@ -151,7 +152,7 @@ const LiveBidding = ({ user }) => {
               animate={{ scale: 1, color: '#4ade80' }}
               className="text-5xl font-black text-green-400 tracking-tighter"
             >
-              ₹{activePoll.currentBid.toLocaleString()}
+              â‚¹{activePoll.currentBid.toLocaleString()}
             </motion.p>
           </div>
 
@@ -175,7 +176,7 @@ const LiveBidding = ({ user }) => {
                       {bid.user?.name} {idx === 0 && <Crown size={12} className="inline ml-1 mb-1"/>}
                     </span>
                   </div>
-                  <span className={`font-black ${idx === 0 ? 'text-green-400' : 'text-slate-400'}`}>₹{bid.amount}</span>
+                  <span className={`font-black ${idx === 0 ? 'text-green-400' : 'text-slate-400'}`}>â‚¹{bid.amount}</span>
                 </motion.div>
               ))
             )}
@@ -183,12 +184,12 @@ const LiveBidding = ({ user }) => {
 
           {/* Quick Bid Controls */}
           <div className="p-4 border-t border-slate-800 bg-slate-950">
-            {message && <p className={`text-center text-sm font-bold mb-3 ${message.includes('🎉') ? 'text-green-400' : 'text-red-400'}`}>{message}</p>}
+            {message && <p className={`text-center text-sm font-bold mb-3 ${message.includes('ðŸŽ‰') ? 'text-green-400' : 'text-red-400'}`}>{message}</p>}
             
             <div className="grid grid-cols-3 gap-2 mb-3">
-              <button onClick={() => handlePlaceBid(100)} className="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl border border-slate-700 transition active:scale-95">+₹100</button>
-              <button onClick={() => handlePlaceBid(500)} className="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl border border-slate-700 transition active:scale-95">+₹500</button>
-              <button onClick={() => handlePlaceBid(1000)} className="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl border border-slate-700 transition active:scale-95">+₹1k</button>
+              <button onClick={() => handlePlaceBid(100)} className="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl border border-slate-700 transition active:scale-95">+â‚¹100</button>
+              <button onClick={() => handlePlaceBid(500)} className="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl border border-slate-700 transition active:scale-95">+â‚¹500</button>
+              <button onClick={() => handlePlaceBid(1000)} className="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl border border-slate-700 transition active:scale-95">+â‚¹1k</button>
             </div>
             
             <div className="flex gap-2">

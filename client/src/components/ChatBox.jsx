@@ -1,3 +1,4 @@
+﻿import { apiFetch } from '../lib/api';
 // client/src/components/ChatBox.jsx
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -34,7 +35,7 @@ const [replyingTo, setReplyingTo] = useState(null);
 
       setIsLoadingHistory(true);
       try {
-        const response = await fetch(`http://localhost:5000/api/messages/${fetchId}`);
+        const response = await apiFetch(`/messages/${fetchId}`);
         const data = await response.json();
         
 const formattedMessages = data.map(msg => ({
@@ -90,7 +91,7 @@ const formattedMessages = data.map(msg => ({
         if (activeChatUser && (message.senderId === activeChatUser._id || message.targetUserId === activeChatUser._id)) {
           setMessages((prev) => prev.some(m => m.id === message.id) ? prev : [...prev, message]);
         } else {
-          setToastMsg(`📩 New message from ID: ${message.senderId.slice(-5)}`);
+          setToastMsg(`ðŸ“© New message from ID: ${message.senderId.slice(-5)}`);
           setTimeout(() => setToastMsg(''), 5000);
         }
       } else {
@@ -98,7 +99,7 @@ const formattedMessages = data.map(msg => ({
         setMessages((prev) => prev.some(m => m.id === message.id) ? prev : [...prev, message]);
         
         if (!isOpen) {
-          setToastMsg('💬 Support Admin just sent you a message!');
+          setToastMsg('ðŸ’¬ Support Admin just sent you a message!');
           setTimeout(() => setToastMsg(''), 6000);
         }
       }
@@ -161,7 +162,7 @@ const handleSendMessage = (e) => {
     formData.append('image', file);
 
     try {
-      const response = await fetch('http://localhost:5000/api/admin/chat/upload', {
+      const response = await apiFetch('/admin/chat/upload', {
         method: 'POST',
         body: formData
       });
@@ -198,7 +199,7 @@ const handleSendMessage = (e) => {
     setReactingTo(null); 
   };
 
-  const EMOJIS = ['❤️', '😂', '😮', '😢', '🔥', '👍'];
+  const EMOJIS = ['â¤ï¸', 'ðŸ˜‚', 'ðŸ˜®', 'ðŸ˜¢', 'ðŸ”¥', 'ðŸ‘'];
 
   return (
     <>
@@ -247,7 +248,7 @@ const handleSendMessage = (e) => {
                   </h3>
                   {user?.role === 'admin' && activeChatUser && (
                     <p className="text-[10px] text-slate-400 font-mono mt-0.5">
-                      ID: {activeChatUser._id.slice(-5)} | 📞 {activeChatUser.phoneNumber || 'No Phone'}
+                      ID: {activeChatUser._id.slice(-5)} | ðŸ“ž {activeChatUser.phoneNumber || 'No Phone'}
                     </p>
                   )}
                   {(!user?.role || user?.role !== 'admin' || !activeChatUser) && (
@@ -333,7 +334,7 @@ const handleSendMessage = (e) => {
   <div className={`px-4 py-2.5 ...`}>
     {msg.replyTo && (
       <div className="text-[10px] text-slate-500 border-l-2 border-blue-500 pl-2 mb-1 bg-black/20 p-1 rounded">
-        {msg.replyTo.text || '📷 Image'}
+        {msg.replyTo.text || 'ðŸ“· Image'}
       </div>
     )}
     {/* ... text or image ... */}
@@ -361,7 +362,7 @@ const handleSendMessage = (e) => {
     >
       <div className="text-xs text-slate-400">
         <p className="font-bold text-blue-400">Replying to</p>
-        <p className="truncate w-64">{replyingTo.text || '📷 Image'}</p>
+        <p className="truncate w-64">{replyingTo.text || 'ðŸ“· Image'}</p>
       </div>
       <button onClick={() => setReplyingTo(null)} className="text-slate-500 hover:text-white">
         <X size={14}/>

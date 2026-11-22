@@ -1,6 +1,7 @@
+﻿import { createSocket } from '../lib/socket';
+import { apiFetch } from '../lib/api';
 // client/src/pages/AdminUsers.jsx
 import React, { useState, useEffect } from 'react';
-import { io } from 'socket.io-client';
 import ChatBox from '../components/ChatBox';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -18,7 +19,7 @@ const AdminUsers = ({ user }) => {
   const [activities, setActivities] = useState([]);
 
   useEffect(() => {
-    const socket = io('http://localhost:5000');
+    const socket = createSocket();
     setSocketInstance(socket);
 
     // --- NEW: Listen for Live Platform Activity ---
@@ -26,7 +27,7 @@ const AdminUsers = ({ user }) => {
       setActivities(prev => [{
         id: Date.now().toString() + Math.random(),
         type: 'BID',
-        message: `₹${data.amount} bid placed on Poll ID: ${data.pollId.slice(-5)}`,
+        message: `â‚¹${data.amount} bid placed on Poll ID: ${data.pollId.slice(-5)}`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
       }, ...prev].slice(0, 50)); 
     });
@@ -45,7 +46,7 @@ const AdminUsers = ({ user }) => {
 
   // --- FETCH ALL USER DATA ---
   useEffect(() => {
-    fetch('http://localhost:5000/api/admin/users')
+    apiFetch('/admin/users')
       .then(res => res.json())
       .then(data => setUsers(data))
       .catch(err => console.error("Failed to load users:", err));
@@ -54,10 +55,10 @@ const AdminUsers = ({ user }) => {
   // --- ADMIN ACTIONS ---
   const handleBanUser = async (user) => {
     const action = user.isBanned ? "Unban" : "Blacklist";
-    if (!window.confirm(`🚨 Are you sure you want to ${action} ${user.name}?`)) return;
+    if (!window.confirm(`ðŸš¨ Are you sure you want to ${action} ${user.name}?`)) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/admin/users/${user._id}/ban`, { method: 'PUT' });
+      const response = await apiFetch(`/admin/users/${user._id}/ban`, { method: 'PUT' });
       if (response.ok) {
         setUsers(users.map(u => u._id === user._id ? { ...u, isBanned: !u.isBanned } : u));
       }
@@ -67,10 +68,10 @@ const AdminUsers = ({ user }) => {
   };
 
   const handleDeleteUser = async (userId, userName) => {
-    if (!window.confirm(`⚠️ CRITICAL WARNING: Are you sure you want to PERMANENTLY delete ${userName}? This cannot be undone.`)) return;
+    if (!window.confirm(`âš ï¸ CRITICAL WARNING: Are you sure you want to PERMANENTLY delete ${userName}? This cannot be undone.`)) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/admin/users/${userId}`, { method: 'DELETE' });
+      const response = await apiFetch(`/admin/users/${userId}`, { method: 'DELETE' });
       if (response.ok) {
         setUsers(users.filter(u => u._id !== userId));
       }
@@ -177,7 +178,7 @@ const AdminUsers = ({ user }) => {
                                 {u.currentBids.map((bid, i) => (
                                   <li key={i} className="text-sm flex justify-between bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
                                     <span className="text-slate-300 truncate mr-2">{bid.pollTitle}</span>
-                                    <span className="text-green-400 font-bold">₹{bid.amount}</span>
+                                    <span className="text-green-400 font-bold">â‚¹{bid.amount}</span>
                                   </li>
                                 ))}
                               </ul>
@@ -210,7 +211,7 @@ const AdminUsers = ({ user }) => {
                             </div>
                             <div className="bg-slate-800 p-4 rounded-xl border border-slate-700 text-center">
                               <p className="text-slate-500 text-xs font-bold uppercase mb-1">Wallet Balance</p>
-                              <span className="text-2xl font-black text-green-400">₹{u.balance || 0}</span>
+                              <span className="text-2xl font-black text-green-400">â‚¹{u.balance || 0}</span>
                             </div>
                           </div>
 

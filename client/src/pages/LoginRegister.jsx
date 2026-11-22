@@ -1,4 +1,4 @@
-// client/src/pages/LoginRegister.jsx
+﻿// client/src/pages/LoginRegister.jsx
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Lock, User, ArrowRight, Egg, Phone, RefreshCw } from 'lucide-react';
@@ -7,6 +7,7 @@ import './Login.css';
 
 // Firebase Imports
 import { auth, googleProvider } from '../firebase';
+import { syncBackendUser } from '../lib/auth';
 import { 
   createUserWithEmailAndPassword,
   updateProfile,
@@ -34,27 +35,13 @@ const LoginRegister = () => {
   const [showOtpInput, setShowOtpInput] = useState(false);
   const [confirmationResult, setConfirmationResult] = useState(null);
 
-  // --- SYNC WITH MONGODB BACKEND ---
+  // --- SYNC WITH BACKEND (Firebase ID token -> short-lived access token) ---
   const syncUserWithBackend = async (firebaseUser, additionalData = {}) => {
     try {
-      const response = await fetch('http://localhost:5000/api/auth/sync', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          uid: firebaseUser.uid,
-          name: additionalData.name || firebaseUser.displayName || 'Lucky Player',
-          email: firebaseUser.email || '',
-          phoneNumber: additionalData.phoneNumber || firebaseUser.phoneNumber || '',
-          avatar: firebaseUser.photoURL || 'https://www.svgrepo.com/show/382106/male-avatar-boy-face-man-user-9.svg',
-        }),
-      });
-      
-      const dbUser = await response.json();
-      console.log("✅ User synced with MongoDB:", dbUser);
+      const dbUser = await syncBackendUser(firebaseUser, additionalData);
+      console.log('User synced with backend:', dbUser);
     } catch (error) {
-      console.error("❌ Error syncing with backend:", error);
+      console.error('Error syncing with backend:', error);
     }
   };
 
@@ -122,7 +109,7 @@ const LoginRegister = () => {
   const handleSendOtp = async (e) => {
     e.preventDefault();
     if (!phoneNumber || phoneNumber.length < 10) {
-      setMessage({ type: 'error', text: '❌ Enter a valid 10-digit number.' });
+      setMessage({ type: 'error', text: 'âŒ Enter a valid 10-digit number.' });
       return;
     }
 
@@ -137,10 +124,10 @@ const LoginRegister = () => {
       const confirmation = await signInWithPhoneNumber(auth, formattedPhone, appVerifier);
       setConfirmationResult(confirmation);
       setShowOtpInput(true);
-      setMessage({ type: 'success', text: '✅ OTP sent securely to your phone!' });
+      setMessage({ type: 'success', text: 'âœ… OTP sent securely to your phone!' });
     } catch (error) {
       console.error(error);
-      setMessage({ type: 'error', text: "❌ Failed to send OTP. Try again." });
+      setMessage({ type: 'error', text: "âŒ Failed to send OTP. Try again." });
     } finally {
       setIsLoading(false);
     }
@@ -155,9 +142,9 @@ const LoginRegister = () => {
       const cred = await confirmationResult.confirm(otp);
       // Sync phone number to MongoDB so admin can see it!
       await syncUserWithBackend(cred.user, { phoneNumber: phoneNumber });
-      setMessage({ type: 'success', text: '✅ Verified successfully!' });
+      setMessage({ type: 'success', text: 'âœ… Verified successfully!' });
     } catch (error) {
-      setMessage({ type: 'error', text: '❌ Invalid OTP. Try again.' });
+      setMessage({ type: 'error', text: 'âŒ Invalid OTP. Try again.' });
     } finally {
       setIsLoading(false);
     }
@@ -191,7 +178,7 @@ const LoginRegister = () => {
         <div className="w-full md:w-1/2 bg-slate-900/50 p-8 md:p-12 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-slate-700">
           <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="mb-6">
             <motion.div whileHover={{ scale: 1.05 }} className="w-32 h-32 md:w-48 md:h-48 bg-slate-800 rounded-full flex items-center justify-center border-4 border-slate-700 z-10 shadow-2xl">
-              <span className="text-5xl md:text-6xl">⚖️</span>
+              <span className="text-5xl md:text-6xl">âš–ï¸</span>
             </motion.div>
           </motion.div>
 
